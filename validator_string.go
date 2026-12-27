@@ -233,6 +233,42 @@ func (validator *ValidatorString[T]) Blank(template ...string) *ValidatorString[
 	return validator
 }
 
+// Contains validates that the string contains the exact substring.
+// An empty substring always matches.
+func (validator *ValidatorString[T]) Contains(substring T, template ...string) *ValidatorString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringContains(validator.context.Value().(T), substring)
+		},
+		ErrorKeyContains, substring, template...)
+
+	return validator
+}
+
+// ContainsAny validates that the string contains at least one rune from chars.
+// An empty chars string never matches.
+func (validator *ValidatorString[T]) ContainsAny(chars T, template ...string) *ValidatorString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringContainsAny(validator.context.Value().(T), chars)
+		},
+		ErrorKeyContainsAny, chars, template...)
+
+	return validator
+}
+
+// ContainsFunc validates that at least one rune satisfies the given predicate.
+// The predicate must be non-nil and is called until the first matching rune.
+func (validator *ValidatorString[T]) ContainsFunc(predicate func(rune) bool, template ...string) *ValidatorString[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringContainsFunc(validator.context.Value().(T), predicate)
+		},
+		ErrorKeyPassing, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if a string value passes a custom function.
 // For example:
 //

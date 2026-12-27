@@ -20,6 +20,12 @@ func getLocaleEs() *Locale {
 		ErrorKeyBlank:    "{{title}} debe estar en blanco",
 		ErrorKeyNotBlank: "{{title}} no puede estar en blanco",
 
+		ErrorKeyContains:    "{{title}} debe contener \"{{value}}\"",
+		ErrorKeyNotContains: "{{title}} no puede contener \"{{value}}\"",
+
+		ErrorKeyContainsAny:    "{{title}} debe contener al menos un carácter de \"{{value}}\"",
+		ErrorKeyNotContainsAny: "{{title}} no puede contener ningún carácter de \"{{value}}\"",
+
 		ErrorKeyEmpty:    "{{title}} debe estar vacío",
 		ErrorKeyNotEmpty: "{{title}} no puede estar vacío",
 

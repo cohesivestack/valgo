@@ -278,6 +278,42 @@ func (validator *ValidatorStringP[T]) BlankOrNil(template ...string) *ValidatorS
 	return validator
 }
 
+// Contains validates that the pointed-to string contains the exact substring.
+// An empty substring matches any non-nil value.
+func (validator *ValidatorStringP[T]) Contains(substring T, template ...string) *ValidatorStringP[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringPContains(validator.context.Value().(*T), substring)
+		},
+		ErrorKeyContains, substring, template...)
+
+	return validator
+}
+
+// ContainsAny validates that the pointed-to string contains at least one rune
+// from chars. A nil pointer or an empty chars string fails validation.
+func (validator *ValidatorStringP[T]) ContainsAny(chars T, template ...string) *ValidatorStringP[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringPContainsAny(validator.context.Value().(*T), chars)
+		},
+		ErrorKeyContainsAny, chars, template...)
+
+	return validator
+}
+
+// ContainsFunc validates that at least one rune in the pointed-to string
+// satisfies the given non-nil predicate. A nil pointer fails validation.
+func (validator *ValidatorStringP[T]) ContainsFunc(predicate func(rune) bool, template ...string) *ValidatorStringP[T] {
+	validator.context.AddWithValue(
+		func() bool {
+			return is.StringPContainsFunc(validator.context.Value().(*T), predicate)
+		},
+		ErrorKeyPassing, validator.context.Value(), template...)
+
+	return validator
+}
+
 // Validate if a string pointer pass a custom function.
 // For example:
 //

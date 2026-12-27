@@ -3,6 +3,7 @@ package valgo
 import (
 	"regexp"
 	"testing"
+	"unicode"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -102,6 +103,57 @@ func TestValidatorStringEqualFoldNot(t *testing.T) {
 	assert.Equal(t,
 		"Value 0 can't be equal to \"TEXT\"",
 		v.Errors()["value_0"].Messages()[0])
+}
+
+func TestValidatorStringContains(t *testing.T) {
+	type Label string
+	value := Label("café")
+	substring := Label("fé")
+	assert.True(t, Is(String(value).Contains(substring)).Valid())
+	assert.True(t, Is(String("").Contains("")).Valid())
+
+	result := Is(String(value, "label").Contains("FÉ"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label must contain "FÉ"`}, result.Errors()["label"].Messages())
+
+	result = Is(String(value, "label").Not().Contains(substring))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label can't contain "fé"`}, result.Errors()["label"].Messages())
+}
+
+func TestValidatorStringContainsAny(t *testing.T) {
+	value := "café"
+	assert.True(t, Is(String(value).ContainsAny("xé")).Valid())
+	assert.False(t, Is(String(value).ContainsAny("")).Valid())
+
+	result := Is(String(value, "label").ContainsAny("êë"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label must contain at least one character from "êë"`}, result.Errors()["label"].Messages())
+
+	result = Is(String(value, "label").Not().ContainsAny("xé"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label can't contain any character from "xé"`}, result.Errors()["label"].Messages())
+}
+
+func TestValidatorStringContainsFunc(t *testing.T) {
+	value := "café৩!"
+	assert.False(t, Is(String("").ContainsFunc(unicode.IsDigit)).Valid())
+
+	var inspected []rune
+	rule := String(value).ContainsFunc(func(r rune) bool {
+		inspected = append(inspected, r)
+		return unicode.IsDigit(r)
+	})
+	assert.Empty(t, inspected)
+	assert.True(t, Is(rule).Valid())
+	assert.Equal(t, []rune("café৩"), inspected)
+
+	assert.True(t, Is(String(value).Not().ContainsFunc(unicode.IsControl)).Valid())
+	result := Is(String("café\n", "label").Not().ContainsFunc(
+		unicode.IsControl, "{{title}} must not contain control characters",
+	))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{"Label must not contain control characters"}, result.Errors()["label"].Messages())
 }
 
 func TestValidatorStringGreaterThanValid(t *testing.T) {

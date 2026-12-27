@@ -19,6 +19,12 @@ const (
 	ErrorKeyBlank    = "blank"
 	ErrorKeyNotBlank = "not_blank"
 
+	ErrorKeyContains    = "contains"
+	ErrorKeyNotContains = "not_contains"
+
+	ErrorKeyContainsAny    = "contains_any"
+	ErrorKeyNotContainsAny = "not_contains_any"
+
 	ErrorKeyEmpty    = "empty"
 	ErrorKeyNotEmpty = "not_empty"
 

@@ -28,6 +28,18 @@ func StringEmpty[T ~string](value T) bool { return len(value) == 0 }
 
 func StringBlank[T ~string](value T) bool { return len(strings.TrimSpace(string(value))) == 0 }
 
+func StringContains[T ~string](value, substring T) bool {
+	return strings.Contains(string(value), string(substring))
+}
+
+func StringContainsAny[T ~string](value, chars T) bool {
+	return strings.ContainsAny(string(value), string(chars))
+}
+
+func StringContainsFunc[T ~string](value T, predicate func(rune) bool) bool {
+	return strings.ContainsFunc(string(value), predicate)
+}
+
 func StringInSlice[T ~string](value T, values []T) bool {
 	return ComparableInSlice(value, values)
 }
@@ -98,6 +110,18 @@ func StringPEmptyOrNil[T ~string](value *T) bool { return StringPNil(value) || S
 func StringPBlank[T ~string](value *T) bool { return value != nil && StringBlank(*value) }
 
 func StringPBlankOrNil[T ~string](value *T) bool { return StringPNil(value) || StringPBlank(value) }
+
+func StringPContains[T ~string](value *T, substring T) bool {
+	return value != nil && StringContains(*value, substring)
+}
+
+func StringPContainsAny[T ~string](value *T, chars T) bool {
+	return value != nil && StringContainsAny(*value, chars)
+}
+
+func StringPContainsFunc[T ~string](value *T, predicate func(rune) bool) bool {
+	return value != nil && StringContainsFunc(*value, predicate)
+}
 
 func StringPInSlice[T ~string](value *T, values []T) bool {
 	return ComparablePInSlice(value, values)

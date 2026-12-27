@@ -3,6 +3,7 @@ package valgo
 import (
 	"regexp"
 	"testing"
+	"unicode"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -126,6 +127,67 @@ func TestValidatorStringPEqualFoldNot(t *testing.T) {
 	assert.Equal(t,
 		"Value 0 can't be equal to \"TEXT\"",
 		v.Errors()["value_0"].Messages()[0])
+}
+
+func TestValidatorStringPContains(t *testing.T) {
+	type Label string
+	value := Label("café")
+	substring := Label("fé")
+	assert.True(t, Is(StringP(&value).Contains(substring)).Valid())
+
+	empty := ""
+	assert.True(t, Is(StringP(&empty).Contains("")).Valid())
+
+	result := Is(StringP(&value, "label").Contains("FÉ"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label must contain "FÉ"`}, result.Errors()["label"].Messages())
+
+	result = Is(StringP(&value, "label").Not().Contains(substring))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label can't contain "fé"`}, result.Errors()["label"].Messages())
+}
+
+func TestValidatorStringPContainsAny(t *testing.T) {
+	value := "café"
+	assert.True(t, Is(StringP(&value).ContainsAny("xé")).Valid())
+	assert.False(t, Is(StringP(&value).ContainsAny("")).Valid())
+
+	result := Is(StringP(&value, "label").ContainsAny("êë"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label must contain at least one character from "êë"`}, result.Errors()["label"].Messages())
+
+	result = Is(StringP(&value, "label").Not().ContainsAny("xé"))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{`Label can't contain any character from "xé"`}, result.Errors()["label"].Messages())
+}
+
+func TestValidatorStringPContainsFunc(t *testing.T) {
+	value := "café৩!"
+	assert.True(t, Is(StringP(&value).ContainsFunc(unicode.IsDigit)).Valid())
+	assert.True(t, Is(StringP(&value).Not().ContainsFunc(unicode.IsControl)).Valid())
+
+	result := Is(StringP(&value, "label").ContainsFunc(unicode.IsControl))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{"Label is not valid"}, result.Errors()["label"].Messages())
+
+	value += "\n"
+	result = Is(StringP(&value, "label").Not().ContainsFunc(
+		unicode.IsControl, "{{title}} must not contain control characters",
+	))
+	assert.False(t, result.Valid())
+	assert.Equal(t, []string{"Label must not contain control characters"}, result.Errors()["label"].Messages())
+}
+
+func TestValidatorStringPNilContainment(t *testing.T) {
+	var value *string
+	predicate := func(rune) bool {
+		t.Fatal("a nil string pointer must not call the predicate")
+		return false
+	}
+	assert.False(t, Is(StringP(value).Contains("")).Valid())
+	assert.False(t, Is(StringP(value).ContainsAny("a")).Valid())
+	assert.False(t, Is(StringP(value).ContainsFunc(predicate)).Valid())
+	assert.True(t, Is(StringP(value).Not().ContainsFunc(predicate)).Valid())
 }
 
 func TestValidatorStringPGreaterThanValid(t *testing.T) {

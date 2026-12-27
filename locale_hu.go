@@ -20,6 +20,12 @@ func getLocaleHu() *Locale {
 		ErrorKeyBlank:    "{{title}} csak szóközökből állhat",
 		ErrorKeyNotBlank: "{{title}} nem állhat csak szóközökből",
 
+		ErrorKeyContains:    "{{title}} értékének tartalmaznia kell a(z) \"{{value}}\" szöveget",
+		ErrorKeyNotContains: "{{title}} értéke nem tartalmazhatja a(z) \"{{value}}\" szöveget",
+
+		ErrorKeyContainsAny:    "{{title}} értékének legalább egy karaktert kell tartalmaznia a(z) \"{{value}}\" karakterei közül",
+		ErrorKeyNotContainsAny: "{{title}} értéke egyetlen karaktert sem tartalmazhat a(z) \"{{value}}\" karakterei közül",
+
 		ErrorKeyEmpty:    "{{title}} üres kell legyen",
 		ErrorKeyNotEmpty: "{{title}} nem lehet üres",
 
