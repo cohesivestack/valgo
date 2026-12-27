@@ -5,6 +5,17 @@ description: Review Valgo v0 migration notes, breaking changes, and validation b
 
 Valgo is pre-v1.0, so breaking changes can happen.
 
+## v0.10.0 - String containment
+
+`String` and `StringP` now provide `Contains` for exact substrings,
+`ContainsAny` for matching a rune from a set, and `ContainsFunc` for matching
+a rune with a predicate. The `is` package provides the corresponding value
+and pointer predicates. A nil pointer fails each positive containment rule.
+
+See [String Validators](/validators/string/#substrings-and-character-classes)
+and [Stateless Predicates](/validators/predicates/#string-containment) for
+examples and matching behavior.
+
 ## v0.9.1 - Case-insensitive string equality
 
 String validators now provide `EqualFold()` for case-insensitive comparison

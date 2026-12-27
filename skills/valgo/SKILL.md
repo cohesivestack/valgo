@@ -80,8 +80,9 @@ Read only the matching documentation needed for the task:
   relevant `cookbook/` page
 - Release differences: `migration.md`
 
-When versioned docs exist, select the directory matching the installed minor
-release. Use unversioned latest docs only under priority 4 above.
+When versioned docs exist, prefer the directory matching the installed
+release. If only a minor-version snapshot exists, confirm the API against the
+effective source. Use unversioned latest docs only under priority 4 above.
 
 ## Load bundled references selectively
 
@@ -89,8 +90,9 @@ release. Use unversioned latest docs only under priority 4 above.
   unfamiliar constructor or translating rules from another library. Confirm
   every selected API against the installed version.
 - Read [references/patterns.md](references/patterns.md) only for the requested
-  feature: pointers, namespaces, slices, conditionals, errors, localization,
-  factories, reuse, custom validators, `Or()`, or `OrElse()`.
+  feature, such as string containment, pointers, namespaces, slices,
+  conditionals, errors, localization, factories, reuse, custom validators,
+  `Or()`, or `OrElse()`.
 - Read [references/version-notes.md](references/version-notes.md) when the
   project is pinned, replaced, vendored, being upgraded, or uses a deprecated
   name. Treat it as a risk checklist, not a changelog.

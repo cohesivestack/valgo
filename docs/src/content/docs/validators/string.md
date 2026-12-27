@@ -1,6 +1,6 @@
 ---
 title: String Validators for Go
-description: Validate Go strings and *string pointers with Valgo, including blank checks, rune length, byte length, equality, and custom rules.
+description: Validate Go strings and *string pointers with Valgo, including containment, blank checks, rune length, byte length, equality, and custom rules.
 ---
 
 Use `v.String(value, name?, title?)` and `v.StringP(&value, ...)`.
@@ -30,6 +30,30 @@ v.Is(v.StringP(&status).EqualFold("running"))
 `EqualFold()` does not normalize Unicode text or perform full case folding.
 For example, `"Straße"` and `"STRASSE"` are not equal under simple case
 folding. A nil `StringP` value also fails `EqualFold()`.
+
+## Substrings and character classes
+
+Starting in v0.10.0, `String` and `StringP` provide three containment rules.
+`Contains(substring)` looks for an exact, case-sensitive substring.
+`ContainsAny(chars)` looks for at least one Unicode code point from `chars`.
+`ContainsFunc(predicate)` calls a non-nil `func(rune) bool` until a rune matches
+or the string ends.
+
+```go
+v.Is(v.String("staging-us").Contains("-us"))
+v.Is(v.String("café").ContainsAny("éè"))
+
+// Using the standard library's unicode package.
+v.Is(v.String(displayName, "display_name").Not().ContainsFunc(
+    unicode.IsControl,
+    "{{title}} must not contain control characters",
+))
+```
+
+An empty substring matches any string, including an empty string. An empty
+character set never matches. `ContainsFunc` fails on an empty string. A nil
+`StringP` value fails each positive containment rule and passes when the rule
+is negated with `Not()`.
 
 ## Length: bytes vs characters
 

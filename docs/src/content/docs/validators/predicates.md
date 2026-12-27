@@ -42,7 +42,7 @@ to `!is.StringBlank(name)`.
 
 | Family | Available value predicates |
 | --- | --- |
-| `String` | `EqualTo`, `EqualFold`, ordering, inclusive `Between`, `Empty`, `Blank`, `InSlice`, `MatchingTo`, byte-length rules, and rune-length rules |
+| `String` | `EqualTo`, `EqualFold`, ordering, inclusive `Between`, `Empty`, `Blank`, `Contains`, `ContainsAny`, `ContainsFunc`, `InSlice`, `MatchingTo`, byte-length rules, and rune-length rules |
 | `Number` | `EqualTo`, ordering, inclusive `Between`, `Zero`, `InSlice`, and `Passing` |
 | `Int` | Number rules plus `Positive` and `Negative` |
 | `Uint` | Number rules for unsigned integers |
@@ -70,6 +70,26 @@ can use `is.Number`:
 ```go
 func nonNegative[T is.Number](value T) bool {
   return is.NumberGreaterOrEqualTo(value, 0)
+}
+```
+
+## String containment
+
+Valgo v0.10.0 adds `StringContains`, `StringContainsAny`, and
+`StringContainsFunc` and their pointer forms `StringPContains`,
+`StringPContainsAny`, and `StringPContainsFunc`. The pointer forms return
+`false` on nil. Each predicate follows the matching behavior described in
+[String Validators](/validators/string/#substrings-and-character-classes).
+
+```go
+import (
+  "unicode"
+
+  "github.com/cohesivestack/valgo/is"
+)
+
+func validDisplayName(name string) bool {
+  return !is.StringBlank(name) && !is.StringContainsFunc(name, unicode.IsControl)
 }
 ```
 

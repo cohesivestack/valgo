@@ -1,8 +1,8 @@
 # Verified consumer patterns
 
-These patterns were checked against the repository's v0.9.0 source.
 Load only the section needed for the task, adapt names and error handling to the
-consumer, and confirm version support before copying an API.
+consumer, and confirm version support before copying an API. The examples use
+v0.9.0 APIs unless marked otherwise.
 
 ## Basic validation
 
@@ -41,6 +41,31 @@ func ValidateSignup(input Signup) error {
 
 Use `Check(...)` instead of `Is(...)` only when multiple messages for one
 validator chain are part of the required error contract.
+
+## String containment
+
+These rules were introduced in v0.10.0. Each accepts an optional final
+message template. Supply a specific template for `ContainsFunc` when the
+generic `Passing` message leaves out the criterion.
+
+```go
+import (
+  "unicode"
+
+  v "github.com/cohesivestack/valgo"
+)
+
+func ValidateLabels(environment string, category *string, displayName string) error {
+  return v.Is(
+    v.String(environment, "environment").Contains("-us"),
+    v.StringP(category, "category").ContainsAny("éè"),
+    v.String(displayName, "display_name").Not().ContainsFunc(
+      unicode.IsControl,
+      "{{title}} must not contain control characters",
+    ),
+  ).ToError()
+}
+```
 
 ## Optional pointer fields
 

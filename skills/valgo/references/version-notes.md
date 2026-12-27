@@ -6,6 +6,15 @@ by the core workflow. Do not use this reference to claim that a method exists.
 
 ## High-risk release boundaries
 
+### v0.10.0
+
+- Added `Contains`, `ContainsAny`, and `ContainsFunc` to `String` and
+  `StringP` with corresponding `is` predicates. Confirm support in the
+  consumer's effective source before using these APIs.
+- For older versions, use the matching standard library `strings` function
+  for a boolean check or wrap it in a typed `Passing` rule when a Valgo error
+  is needed. Guard nil before dereferencing a string pointer in the callback.
+
 ### v0.9.1
 
 - Added `ValidatorString.EqualFold` and `ValidatorStringP.EqualFold` together

@@ -1,4 +1,4 @@
-const ARCHIVED_VERSION_PATH = /^\/(?:0\.7|0\.8(?:\.1)?|0\.9\.0)(?:\/|$)/;
+const ARCHIVED_VERSION_PATH = /^\/(?:0\.7|0\.8(?:\.1)?|0\.9\.[01])(?:\/|$)/;
 
 /**
  * Adds route-level SEO metadata that depends on the final Starlight route.

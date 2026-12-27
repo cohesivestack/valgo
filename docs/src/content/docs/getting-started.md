@@ -17,7 +17,7 @@ Valgo can be customized to fit your application's needs, from overriding validat
 go get github.com/cohesivestack/valgo
 ```
 
-Valgo v0.9.1 has been tested with Go 1.23 and later.
+Valgo v0.10.0 requires Go 1.23 or later.
 
 ## Agent skill
 

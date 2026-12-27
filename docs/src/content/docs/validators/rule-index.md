@@ -15,6 +15,7 @@ accept an optional custom message template as their last argument.
 - Length in bytes: `MaxBytes`, `MinBytes`, `ByteLength`,
   `ByteLengthBetween`
 - Length in runes: `MaxLength`, `MinLength`, `Length`, `LengthBetween`
+- Containment (v0.10.0+): `Contains`, `ContainsAny`, `ContainsFunc`
 - Other: `InSlice`, `MatchingTo`, `Passing`
 
 Deprecated string length aliases kept until v1.0: `OfByteLength`,

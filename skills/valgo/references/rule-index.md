@@ -1,8 +1,8 @@
 # Validator selection and rule orientation
 
-Use this compact index to choose where to look. It reflects the Valgo v0.9.1
-source; confirm constructors and methods in the consumer's effective Valgo
-source before generating code.
+Use this compact index to choose where to look. It covers Valgo v0.10.0.
+Confirm constructors and methods in the consumer's effective Valgo source
+before generating code.
 
 ## Choose the narrowest constructor
 
@@ -32,7 +32,8 @@ the matching width-specific constructor.
 - `String`/`StringP`: exact `EqualTo`, case-insensitive `EqualFold`, and
   ordering; `Empty`, `Blank`; byte rules `MaxBytes`, `MinBytes`, `ByteLength`,
   `ByteLengthBetween`; rune rules `MaxLength`, `MinLength`, `Length`,
-  `LengthBetween`; `InSlice`, `MatchingTo`, and `Passing`. Pointer-only rules
+  `LengthBetween`; containment rules `Contains`, `ContainsAny`, and
+  `ContainsFunc`; `InSlice`, `MatchingTo`, and `Passing`. Pointer-only rules
   include `Nil`, `EmptyOrNil`, and `BlankOrNil`.
 - Numeric families: `EqualTo`, ordering, inclusive `Between`, `Zero`,
   `InSlice`, and `Passing`. Signed integers add `Positive` and `Negative`.
@@ -56,6 +57,21 @@ final custom message template; verify the signature instead of assuming.
 v0.9.1. They use Unicode simple case folding with `strings.EqualFold`; they do
 not normalize text or perform full case folding. The pointer predicate and
 validator fail for nil pointers.
+
+### String containment
+
+These methods and predicates were introduced in v0.10.0.
+
+| Rule | Match | Value predicate | Pointer predicate |
+| --- | --- | --- | --- |
+| `Contains(substring)` | An exact, case-sensitive substring. An empty substring matches any string. | `is.StringContains` | `is.StringPContains` |
+| `ContainsAny(chars)` | At least one Unicode code point from `chars`. An empty set always fails. | `is.StringContainsAny` | `is.StringPContainsAny` |
+| `ContainsFunc(predicate)` | At least one rune satisfies a non-nil `func(rune) bool`. Evaluation stops at the first match. An empty string fails. | `is.StringContainsFunc` | `is.StringPContainsFunc` |
+
+For a defined string type, `substring` and `chars` have the same type as the
+validated string. All three positive pointer forms return false on nil, and
+`StringP(...).Not()` inverts that result for the following rule. Use `!` to
+negate a boolean predicate.
 
 ## Keep sessions and rules distinct
 
